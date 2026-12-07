@@ -1,5 +1,5 @@
-[<img src="https://assets.signaloid.io/add-to-signaloid-cloud-logo-dark-latest.png#gh-dark-mode-only" alt="[Add to signaloid.io]" height="30">](https://signaloid.io/repositories?connect=https://github.com/signaloid/Signaloid-Demo-EDA-ngspice#gh-dark-mode-only)
-[<img src="https://assets.signaloid.io/add-to-signaloid-cloud-logo-light-latest.png#gh-light-mode-only" alt="[Add to signaloid.io]" height="30">](https://signaloid.io/repositories?connect=https://github.com/signaloid/Signaloid-Demo-EDA-ngspice#gh-light-mode-only)
+[](https://signaloid.io/repositories?connect=https://github.com/signaloid/Signaloid-Demo-EDA-ngspice#gh-dark-mode-only)
+[](https://signaloid.io/repositories?connect=https://github.com/signaloid/Signaloid-Demo-EDA-ngspice#gh-light-mode-only)
 
 # Transistor-Level Circuit Simulation with ngspice
 
@@ -124,17 +124,17 @@ For example, `printf '0,0\n1,-1\n' | ./demo-native-mc -S 2 -X -` runs the 2-bit 
 
 ## Output types
 
-Use the `-S` or `--select-output` option to choose which output to calculate. The times on a Signaloid core are for one run of `-j -S <n>` on Jupiter-4 with SDK 8.6.2 on an x86-64 workstation.
+Use the `-S` or `--select-output` option to choose which output to calculate.
 
-| `-S` | Circuit                   | Output                                                 | Sources | Jupiter-4 time |
-| ------ | ------------------------- | ------------------------------------------------------ | ------: | -------------: |
-| `0`  | 2-bit adder               | Sum bit 0, node 12, at 3 ns, in volts                  |       1 |      under 1 s |
-| `1`  | Bandgap reference         | Reference voltage at 500 us, in volts                  |       1 |      under 1 s |
-| `2`  | 2-bit ripple-carry adder  | Carry-in to carry-out delay, in ns                     |       2 |            1 s |
-| `3`  | 2-bit ripple-carry adder  | Latest sum-bit settling time after the carry-in, in ns |       2 |            1 s |
-| `4`  | 8-bit ripple-carry adder  | Carry-in to carry-out delay, in ns                     |       2 |            9 s |
-| `5`  | 16-bit ripple-carry adder | Carry-in to carry-out delay, in ns                     |       2 |           35 s |
-| `6`  | All                       | Every output above, one sweep each                     |         |           46 s |
+| `-S` | Circuit                   | Output                                                 | Sources |
+| ------ | ------------------------- | ------------------------------------------------------ | ------: |
+| `0`  | 2-bit adder               | Sum bit 0, node 12, at 3 ns, in volts                  |       1 |
+| `1`  | Bandgap reference         | Reference voltage at 500 us, in volts                  |       1 |
+| `2`  | 2-bit ripple-carry adder  | Carry-in to carry-out delay, in ns                     |       2 |
+| `3`  | 2-bit ripple-carry adder  | Latest sum-bit settling time after the carry-in, in ns |       2 |
+| `4`  | 8-bit ripple-carry adder  | Carry-in to carry-out delay, in ns                     |       2 |
+| `5`  | 16-bit ripple-carry adder | Carry-in to carry-out delay, in ns                     |       2 |
+| `6`  | All                       | Every output above, one sweep each                     |         |
 
 The ripple-carry adders sweep two global sources, an NMOS and a PMOS threshold shift, so a sweep makes size² ngspice runs. Their cost also grows with the number of bits, which is what outputs 2, 4 and 5 show.
 
@@ -170,7 +170,7 @@ Nothing inside ngspice holds a distribution, so the changes only make ngspice bu
 | `ngspice-uxhw-modifications/`                                                       | The patched and added ngspice files                                                                                                                           |
 | `ngspice-scce-generated/`, `ngspice-scce-include/`, `ngspice-scce-klu-complex/` | Files the Signaloid build needs that the native build generates or finds on the host: the `bison` parsers, system header stubs and the complex KLU wrappers |
 | `submodules/ngspice/`                                                               | Upstream ngspice                                                                                                                                              |
-| `build-ngspice.sh`                                                                | Build the native ngspice archive                                                                                                                              |
+| `build-ngspice.sh`                                                                  | Build the native ngspice archive                                                                                                                              |
 | `Makefile`                                                                          | `make local-build` builds `demo-native-mc`                                                                                                                |
 
 ## References
