@@ -1,7 +1,5 @@
 #!/bin/bash
 #
-#	Authored 2026, Phillip Stanley-Marbell.
-#
 #	Copyright (c) 2026, Signaloid.
 #
 #	Permission is hereby granted, free of charge, to any person obtaining a copy
