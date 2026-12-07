@@ -1,6 +1,4 @@
 /*
- *	Authored 2026, Olle Hallqvist Elias.
- *
  *	Copyright (c) 2026, Signaloid.
  *
  *	Permission is hereby granted, free of charge, to any person obtaining a copy
