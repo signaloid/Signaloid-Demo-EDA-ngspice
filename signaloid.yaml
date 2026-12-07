@@ -15,7 +15,7 @@ MinimumCore:
 #
 TraceVariables:
     - File: "main.c"
-      LineNumber: 48
+      LineNumber: 46
       Expression: "outputVariables[0:5]"
 
 #
