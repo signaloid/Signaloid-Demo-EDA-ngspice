@@ -1,0 +1,48 @@
+2-bit all-NAND binary adder
+.param process_shift1 = 0
+.param dvto_n = {process_shift1 * 0.035}
+.param duo_n  = {process_shift1 * 5}
+.param dvto_p = {process_shift1 * 0.04}
+.param duo_p  = {process_shift1 * 4}
+.subckt nand        1        2        3        99
+m1  3  1 99 99 p1 w=40u  l=1.25u  ad=400p as=400p nrd=.1 nrs=.1
+m2  3  2 99 99 p1 w=40u  l=1.25u  ad=400p as=400p nrd=.1 nrs=.1
+m3  3  1  5  0 n1 w=20u  l=1.25u  ad=400p as=400p nrd=.1 nrs=.1
+m4  5  2  0  0 n1 w=20u  l=1.25u  ad=400p as=400p nrd=.1 nrs=.1
+.ends nand
+.subckt onebit        1        2        3        4        5        99
+x1  1  2  7  99 nand
+x2  1  7  8  99 nand
+x3  2  7  9  99 nand
+x4  8  9 10  99 nand
+x5  3 10 11  99 nand
+x6  3 11 12  99 nand
+x7 10 11 13  99 nand
+x8 12 13  4  99 nand
+x9 11  7  5  99 nand
+.ends onebit
+x1    10     11     4    12    14    99 onebit
+x2    20     21    14    22    24    99 onebit
+vcc      99 0 dc 5v
+vcarryin  4 0 pwl (0ns,0v  1ns,5v  7.5ns,5v  8.5ns,0v  15ns 0v
++                         16ns,5v 22.5ns,5v 23.5ns,0v  30ns 0v
++                         31ns,5v 37.5ns,5v 38.5ns,0v  45ns 0v
++                         46ns,5v 52.5ns,5v 53.5ns,0v  60ns 0v)
+v1a      10 0 pwl(0ns,5v   1ns,0v 15.0ns,0v 16.0ns,5v  30ns 5v
++                         31ns,0v 45.0ns,0v 46.0ns,5v  60ns 5v)
+v1b      11 0 pwl(0ns,5v   1ns,0v 30.0ns,0v 31.0ns,5v  60ns 5v)
+v2a      20 0 pwl(0ns,5v   1ns,0v 15.0ns,0v 16.0ns,5v  30ns 5v
++                         31ns,0v 45.0ns,0v 46.0ns,5v  60ns 5v)
+v2b      21 0 pwl(0ns,5v   1ns,0v 30.0ns,0v 31.0ns,5v  60ns 5v)
+.tran .01ns 3ns
+.model n1 nmos level=3    vto={0.7 + dvto_n}    uo={500 + duo_n}    kappa=.25   kp=30u
+ + eta=.03    theta=.04   vmax=2e5   nsub=9e16    tox=500e-10 gamma=1.5
+ + pb=0.6     js=.1m      xj=0.5u    ld=0.0       nfs=1e11    nss=2e10
+ + rsh=80     cj=.3m      mj=0.5     cjsw=.1n     mjsw=0.3
+ + cgso=200p  cgdo=200p   cgbo=300p
+.model p1 pmos level=3     vto={-0.8 + dvto_p}  uo={150 + duo_p}    kappa=.25   kp=15u
+ + eta=.03    theta=.04   vmax=5e4   nsub=1.8e16  tox=500e-10 gamma=.672
+ + pb=0.6     js=.1m      xj=0.5u    ld=0.0       nfs=1e11    nss=2e10
+ + rsh=80     cj=.3m      mj=0.5     cjsw=.1n     mjsw=0.3
+ + cgso=200p  cgdo=200p   cgbo=300p
+.end

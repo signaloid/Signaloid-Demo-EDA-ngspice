@@ -1,0 +1,121 @@
+/*
+ *	Authored 2026, Olle Hallqvist Elias.
+ *
+ *	Copyright (c) 2026, Signaloid.
+ *
+ *	Permission is hereby granted, free of charge, to any person obtaining a copy
+ *	of this software and associated documentation files (the "Software"), to deal
+ *	in the Software without restriction, including without limitation the rights
+ *	to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ *	copies of the Software, and to permit persons to whom the Software is
+ *	furnished to do so, subject to the following conditions:
+ *
+ *	The above copyright notice and this permission notice shall be included in all
+ *	copies or substantial portions of the Software.
+ *
+ *	THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ *	IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ *	FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ *	AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ *	LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ *	OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ *	SOFTWARE.
+ */
+
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <uxhw.h>
+#include "common.h"
+#include "kernel.h"
+
+typedef struct CommandLineArguments
+{
+	CommonCommandLineArguments  common;
+	KernelParameters            kernelParameters;
+} CommandLineArguments;
+
+/**
+ *	@brief	Print out command-line usage.
+ */
+void
+printUsage(void);
+
+/**
+ *	@brief	Set the default values for the command-line arguments.
+ *
+ *	@param	arguments	: command-line arguments pointer.
+ *	@return			: `kCommonConstantReturnTypeSuccess` if successful,
+ *				  else `kCommonConstantReturnTypeError`.
+ */
+CommonConstantReturnType
+setDefaultCommandLineArguments(CommandLineArguments * arguments);
+
+/**
+ *	@brief	Get command-line arguments and check that they fit together.
+ *
+ *	@param	argc		: argument count from `main()`.
+ *	@param	argv		: argument vector from `main()`.
+ *	@param	arguments	: Pointer to struct to store arguments.
+ *	@return			: `kCommonConstantReturnTypeSuccess` if successful,
+ *				  else `kCommonConstantReturnTypeError`.
+ */
+CommonConstantReturnType
+getCommandLineArguments(int argc, char *  argv[], CommandLineArguments *  arguments);
+
+/**
+ *	@brief	Print the selected outputs of a UxHw-mode run in the format of
+ *		`printHumanConsumableOutput()`. The values are taken as `uncertain`,
+ *		so with the uncertain type modifier on, as `src/config.mk` sets it, each
+ *		output still prints as its Ux string rather than its particle.
+ *
+ *	@param	arguments			: Common command-line arguments.
+ *	@param	numberOfOutputVariables		: Length of the output arrays.
+ *	@param	outputVariables			: The outputs.
+ *	@param	outputVariableDescriptions	: One description per output.
+ */
+void
+printHumanConsumableOutputUxHw(
+	CommonCommandLineArguments *    arguments,
+	size_t                          numberOfOutputVariables,
+	uncertain double *              outputVariables,
+	const char *                    outputVariableDescriptions[]);
+
+/**
+ *	@brief	Print the selected outputs of a UxHw-mode run in the JSON format
+ *		of `printJSONFormattedOutput()`, keeping each output's distribution
+ *		with the uncertain type modifier on, as
+ *		`printHumanConsumableOutputUxHw()` does.
+ *
+ *	@param	arguments			: Common command-line arguments.
+ *	@param	numberOfOutputVariables		: Length of the output arrays.
+ *	@param	outputVariables			: The outputs.
+ *	@param	outputVariableDescriptions	: One description per output.
+ *	@param	description			: Description of the whole run.
+ */
+void
+printJSONFormattedOutputUxHw(
+	CommonCommandLineArguments *    arguments,
+	size_t                          numberOfOutputVariables,
+	uncertain double *              outputVariables,
+	const char *                    outputVariableDescriptions[],
+	const char *                    description);
+
+#ifdef NO_OS_AVAILABLE
+
+/**
+ *	@brief	Set the hard-coded command-line arguments used by the no-OS build.
+ *
+ *		This is the single place to change the configuration that no-OS
+ *		runs use, since those runs cannot be given command-line arguments.
+ *		Fields not set here keep the values from
+ *		`setDefaultCommandLineArguments()`.
+ *
+ *	@param	arguments	: command-line arguments pointer.
+ *	@return			: `kCommonConstantReturnTypeSuccess` if successful,
+ *				  else `kCommonConstantReturnTypeError`.
+ */
+CommonConstantReturnType
+setNoOSCommandLineArguments(CommandLineArguments * arguments);
+#endif

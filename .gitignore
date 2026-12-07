@@ -1,0 +1,33 @@
+GITHUB_TOKEN_FOR_SCCE_CONNECTION
+GITHUB_USERNAME
+SIGNALOID_SCCE_API_KEY
+ngspice-build/
+.signaloid-cli-latest-build-id.txt
+
+
+# Build output. Makefile.pro's BUILD_DIR defaults to src/build, and the
+# benchmarking automation leaves per-config binaries and .m configs behind.
+src/build/
+src/build-*/
+# The tool's PROGRAM defaults to `main`, so it leaves main, main-native and
+# main-<core>-<size> in src/. Keep the source file that shares the prefix.
+src/main
+src/main-*
+!src/main-sweep-decks.h
+src/*.ll
+src/*.bc
+src/*.o
+src/*.m
+src/ucc.output
+src/uld.output
+src/opt.err
+src/signaloidUxHwExecutionStatistics.db
+demo-native-mc
+data.out
+
+# Staged into src/ by the benchmarking automation from its own assets, not ours.
+src/Makefile
+src/Makefile.pro
+src/init.S
+src/startup.cpp
+src/empty-m-file.m

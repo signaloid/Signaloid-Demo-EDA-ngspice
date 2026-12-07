@@ -1,0 +1,61 @@
+MinimumCore:
+      Class: C0Pro
+      Microarchitecture: Jupiter
+      DependencyTracking: Advanced
+      MemorySize: 64000000
+      Precision: 4
+
+#
+# LineNumber is the DECLARATION line of `outputVariables`, not a use site. The
+# uncertainty pass resolves a trace against the declaration, which is what the
+# tracing database records as Expression_DeclarationLineNumber. Point it at a
+# use site and the tracing table comes back empty with no error, and the run
+# then fails several steps later in the distance analysis with "no results".
+# Keep this in step with main.c.
+#
+TraceVariables:
+    - File: "main.c"
+      LineNumber: 48
+      Expression: "outputVariables[0:5]"
+
+#
+# The benchmark matrix (representation types, sizes, dependency tracking) comes
+# from the benchmarking run, so the entries below declare none.
+#
+# Every output is a propagate sweep, built with ENABLE_UNCERTAIN_TYPE_MODIFIER=ON
+# as src/config.mk sets. Sizes from measurement on Jupiter: the sweep decks were
+# benchmarked at 4 to 32, the 2-bit adder best at 16 and the bandgap still
+# improving at 32. The ripple-carry decks have two sources, so their cost grows
+# as the size squared.
+#
+BenchmarkingVariables:
+    - VariableName: outputVariables[0]
+      VariableDescription: 2-bit adder sum bit 0, node 12, at 3 ns, in volts
+      OutputObject: Distribution
+      CommandLineArguments: -S 0
+    - VariableName: outputVariables[1]
+      VariableDescription: Bandgap reference voltage at 500 us, in volts
+      OutputObject: Distribution
+      CommandLineArguments: -S 1
+    - VariableName: outputVariables[2]
+      VariableDescription: 2-bit ripple-carry adder, global vto, carry-in to carry-out ripple delay, in ns
+      OutputObject: Distribution
+      CommandLineArguments: -S 2
+    - VariableName: outputVariables[3]
+      VariableDescription: 2-bit ripple-carry adder, global vto, latest sum-bit settling after carry-in, in ns
+      OutputObject: Distribution
+      CommandLineArguments: -S 3
+    - VariableName: outputVariables[4]
+      VariableDescription: 8-bit ripple-carry adder, global vto, carry-in to carry-out ripple delay, in ns
+      OutputObject: Distribution
+      CommandLineArguments: -S 4
+    - VariableName: outputVariables[5]
+      VariableDescription: 16-bit ripple-carry adder, global vto, carry-in to carry-out ripple delay, in ns
+      OutputObject: Distribution
+      CommandLineArguments: -S 5
+
+#
+# -S 6 runs every output above, one sweep each.
+#
+BenchmarkingAllOutputs:
+    - CommandLineArguments: -S 6

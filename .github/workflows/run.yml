@@ -1,0 +1,111 @@
+on:
+  workflow_dispatch:
+  pull_request:
+
+jobs:
+
+  # A GitHub-hosted runner: the self-hosted check-submodules pool includes
+  # machines whose git cannot fetch the submodules with the PAT.
+  check-submodules:
+    runs-on: ubuntu-latest
+    steps:
+    # The repository itself is checked out with the default GITHUB_TOKEN.
+    # Its credentials are not persisted, so they are not sent to the
+    # submodule repositories, which the next step reaches with the PAT.
+    - name: Checkout repository
+      uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+
+    # GIT_CONFIG_* rewrites signaloid URLs to carry CI_HELPER_PAT for this
+    # step only. Nothing is written to git config, so the token does not
+    # outlive the job.
+    - name: Check common and compat submodules up to date
+      run: |
+        git submodule update --init --recursive
+        git clean -fdx
+        git submodule foreach --recursive git clean -fdx
+        git submodule foreach 'case "$sm_path" in submodules/common|submodules/compat) git fetch -fup origin "+refs/heads/*:refs/remotes/origin/*" ;; esac'
+        git submodule update --remote --init -- submodules/common submodules/compat
+        clean=$(git status --porcelain submodules/common submodules/compat)
+        if [ "${clean}" == "" ]
+        then
+          echo "Submodules common and compat are up to date."
+        else
+          echo "Submodules are not up to date:"
+          echo "${clean}"
+          exit 1
+        fi
+
+
+  build-and-run-native-monte-carlo:
+    runs-on: ubuntu-latest
+    needs: check-submodules
+
+    steps:
+    # See check-submodules for why the checkout and the submodules are
+    # fetched with different credentials.
+    - name: Checkout code
+      uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+
+    - name: Checkout submodules
+      run: |
+        git submodule update --init
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libgsl-dev libblas-dev gcc g++ make autoconf automake libtool bison flex
+
+    # The first `make local-build` also builds ngspice into a static
+    # archive, so this step builds it once for every run below.
+    - name: Compile application natively
+      run: |
+        make local-build
+
+    # Outputs 0 to 5 are every output. The decks are compiled in, so
+    # nothing is read from inputs/.
+    - name: Run application
+      run: |
+        for output in 0 1 2 3 4 5; do
+          for iterations in 1 10; do
+            ./demo-native-mc -S "${output}" -M "${iterations}"
+          done
+        done
+        ./demo-native-mc -j -S 0
+
+  # Checks the README's macOS instructions with Homebrew dependencies.
+  # Homebrew installs libtoolize as glibtoolize, which ngspice's autogen.sh
+  # picks on macOS, and a newer Bison than the system one.
+  build-and-run-native-monte-carlo-macos:
+    runs-on: macos-latest
+    needs: check-submodules
+
+    steps:
+    # See check-submodules for why the checkout and the submodules are
+    # fetched with different credentials.
+    - name: Checkout code
+      uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+
+    - name: Checkout submodules
+      run: |
+        git submodule update --init
+
+    - name: Install dependencies
+      run: |
+        brew install autoconf automake libtool bison flex gsl
+
+    - name: Compile application natively
+      run: |
+        export PATH="$(brew --prefix bison)/bin:$(brew --prefix flex)/bin:$PATH"
+        make local-build
+
+    - name: Run application
+      run: |
+        for output in 0 1 2 3 4 5; do
+          ./demo-native-mc -S "${output}" -M 10
+        done

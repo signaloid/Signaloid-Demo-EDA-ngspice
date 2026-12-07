@@ -1,0 +1,6 @@
+# modified_filename | path_within_ngspice_source_tree
+sharedspice.c | src/sharedspice.c
+dvec.c | src/frontend/dvec.c
+dup2.c | src/misc/dup2.c
+dup2.h | src/misc/dup2.h
+dev.c | src/spicelib/devices/dev.c

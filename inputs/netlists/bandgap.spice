@@ -1,0 +1,42 @@
+Current-mode CMOS bandgap reference, OTA load-pair mismatch
+.param process_shift1 = 0
+.param dvt = {process_shift1 * 3.36e-3}
+vdd 99 0 pwl(0 0 200u 5 500u 5)
+mtail t  0  99 99 p1 w=4u  l=20u
+mi1   d1 nb t  99 p1 w=40u l=4u
+mi2   vg na t  99 p1 w=40u l=4u
+ml1   d1 d1 0  0  n1a w=10u l=4u
+ml2   vg d1 0  0  n1b w=10u l=4u
+mp1   na   vg 99 99 p1 w=4u l=8u
+mp2   nb   vg 99 99 p1 w=4u l=8u
+mp3   vref vg 99 99 p1 w=4u l=8u
+q1    0 0 na pnp1 1
+r3    nb ne 5.4k
+q2    0 0 ne pnp1 8
+r2a   na 0 48k
+r2b   nb 0 48k
+r4    vref 0 48k
+msu1  99 99 c 0 n1 w=2u  l=100u
+msu2  c  d1 0 0 n1 w=4u l=2u
+msu3  vg c  0 0 n1 w=4u l=2u
+.model n1a nmos level=3 vto={0.7 + dvt/2} uo=500 kappa=.25 kp=30u
++ eta=.03 theta=.04 vmax=2e5 nsub=9e16 tox=500e-10 gamma=1.5
++ pb=0.6 js=.1m xj=0.5u ld=0.0 nfs=1e11 nss=2e10
++ rsh=80 cj=.3m mj=0.5 cjsw=.1n mjsw=0.3 cgso=200p cgdo=200p cgbo=300p
+.model n1b nmos level=3 vto={0.7 - dvt/2} uo=500 kappa=.25 kp=30u
++ eta=.03 theta=.04 vmax=2e5 nsub=9e16 tox=500e-10 gamma=1.5
++ pb=0.6 js=.1m xj=0.5u ld=0.0 nfs=1e11 nss=2e10
++ rsh=80 cj=.3m mj=0.5 cjsw=.1n mjsw=0.3 cgso=200p cgdo=200p cgbo=300p
+.model pnp1 pnp is=1e-17 bf=5 ne=1.5 va=50
+.tran 0.5u 500u
+.model n1 nmos level=3    vto=0.7    uo=500       kappa=.25   kp=30u
++ eta=.03    theta=.04   vmax=2e5   nsub=9e16    tox=500e-10 gamma=1.5
++ pb=0.6     js=.1m      xj=0.5u    ld=0.0       nfs=1e11    nss=2e10
++ rsh=80     cj=.3m      mj=0.5     cjsw=.1n     mjsw=0.3
++ cgso=200p  cgdo=200p   cgbo=300p
+.model p1 pmos level=3    vto=-0.8   uo=150       kappa=.25   kp=15u
++ eta=.03    theta=.04   vmax=5e4   nsub=1.8e16  tox=500e-10 gamma=.672
++ pb=0.6     js=.1m      xj=0.5u    ld=0.0       nfs=1e11    nss=2e10
++ rsh=80     cj=.3m      mj=0.5     cjsw=.1n     mjsw=0.3
++ cgso=200p  cgdo=200p   cgbo=300p
+.end
